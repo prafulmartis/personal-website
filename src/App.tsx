@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -11,14 +11,24 @@ import {
   Github,
   Laptop,
   Linkedin,
+  LoaderCircle,
+  Mail,
   Menu,
+  MessageCircle,
   MoveUpRight,
+  Send,
+  Sparkles,
   Smartphone,
   X,
 } from "lucide-react";
 import { initialProfile, links, type Profile } from "./data";
 
 type ApiState = "connecting" | "connected" | "preview";
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  isError?: boolean;
+};
 
 const portrait = new URL("../resources/new_pic.jpg", import.meta.url).href;
 
@@ -74,6 +84,178 @@ const projects = [
     visual: "java-eight",
   },
 ];
+
+const suggestedQuestions = [
+  "Tell me about your current role",
+  "What scale have you worked at?",
+  "How do you lead engineering teams?",
+];
+
+function DigitalTwinChat() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: "assistant",
+      content:
+        "Hi, I’m Praful’s Digital Twin. Ask me about my career, engineering leadership, or the systems I’ve helped build.",
+    },
+  ]);
+  const [draft, setDraft] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, isSending]);
+
+  async function sendMessage(text: string) {
+    const content = text.trim();
+    if (!content || isSending) return;
+
+    const conversation = [...messages, { role: "user" as const, content }];
+    const apiMessages = conversation
+      .filter((message) => !message.isError)
+      .slice(-12)
+      .map(({ role, content: messageContent }) => ({
+        role,
+        content: messageContent,
+      }));
+
+    setMessages(conversation);
+    setDraft("");
+    setIsSending(true);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: apiMessages }),
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          response.status === 503
+            ? "Chat is not configured yet. Please try again later."
+            : response.status === 429
+              ? "The AI model is temporarily rate-limited. Please try again shortly."
+            : "I couldn’t get a reply just now. Please try again.",
+        );
+      }
+
+      const result = (await response.json()) as { reply?: unknown };
+      if (typeof result.reply !== "string" || !result.reply.trim()) {
+        throw new Error("I couldn’t get a reply just now. Please try again.");
+      }
+
+      const reply = result.reply.trim();
+      setMessages((current) => [...current, { role: "assistant", content: reply }]);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong. Please try again.";
+      setMessages((current) => [...current, { role: "assistant", content: message, isError: true }]);
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <div className="digital-twin">
+      {isOpen && (
+        <section
+          className="chat-panel"
+          role="dialog"
+          aria-label="Chat with Praful's Digital Twin"
+        >
+          <header className="chat-header">
+            <div className="chat-avatar" aria-hidden="true">PM<span>.</span></div>
+            <div className="chat-heading">
+              <strong>Praful’s Digital Twin</strong>
+              <span><span className="chat-online-dot" /> CAREER Q&A · GEMMA</span>
+            </div>
+            <button
+              className="chat-close"
+              type="button"
+              aria-label="Close chat"
+              onClick={() => setIsOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </header>
+
+          <div className="chat-messages" aria-live="polite" aria-relevant="additions text">
+            <div className="chat-date"><span /> A LITTLE ABOUT MY JOURNEY <span /></div>
+            {messages.map((message, index) => (
+              <div
+                className={`chat-message chat-message--${message.role}${message.isError ? " chat-message--error" : ""}`}
+                key={`${index}-${message.role}`}
+              >
+                {message.content}
+              </div>
+            ))}
+            {messages.length === 1 && (
+              <div className="chat-suggestions">
+                <span>TRY ASKING</span>
+                {suggestedQuestions.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => void sendMessage(question)}
+                  >
+                    {question}<ArrowUpRight size={13} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {isSending && (
+              <div className="chat-thinking"><LoaderCircle size={15} /> Thinking…</div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form
+            className="chat-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void sendMessage(draft);
+            }}
+          >
+            <label className="sr-only" htmlFor="digital-twin-message">Ask a question</label>
+            <input
+              id="digital-twin-message"
+              type="text"
+              maxLength={2000}
+              placeholder="Ask me about my career…"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              disabled={isSending}
+            />
+            <button
+              type="submit"
+              aria-label="Send message"
+              disabled={isSending || !draft.trim()}
+            >
+              {isSending ? <LoaderCircle size={17} /> : <Send size={16} />}
+            </button>
+          </form>
+          <div className="chat-disclaimer">
+            <Sparkles size={12} />
+            AI-generated · Messages are sent to OpenRouter. Don’t share sensitive information.
+          </div>
+        </section>
+      )}
+      <button
+        className={`chat-launcher${isOpen ? " chat-launcher--open" : ""}`}
+        type="button"
+        aria-label={isOpen ? "Close Digital Twin chat" : "Chat with my Digital Twin"}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        {isOpen ? <X size={20} /> : <><MessageCircle size={19} /><span>Chat with my Digital Twin</span></>}
+      </button>
+    </div>
+  );
+}
 
 function App() {
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -303,12 +485,13 @@ function App() {
             <div><div className="section-label"><span>LET’S TALK</span></div><h2>Have a good<br />one in mind<span className="accent">?</span></h2></div>
             <div className="contact-side">
               <p>Always interested in thoughtful conversations about technology, leadership and what we can build next.</p>
-              <a className="button button--lime" href={links.linkedin} target="_blank" rel="noreferrer">
-                Connect on LinkedIn <ArrowUpRight size={17} />
+              <a className="button button--lime" href={links.email}>
+                Send me an email <ArrowUpRight size={17} />
               </a>
             </div>
           </div>
           <div className="contact-links">
+            <a href={links.email}><Mail size={16} /> martis.praful@gmail.com <ArrowUpRight size={13} /></a>
             <a href={links.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub <ArrowUpRight size={13} /></a>
             <a href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn <ArrowUpRight size={13} /></a>
             <a href={links.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={16} /> Experience <ArrowUpRight size={13} /></a>
@@ -325,6 +508,7 @@ function App() {
         </span>
         <a className="back-top" href="#home">BACK TO TOP <ArrowUpRight size={13} /></a>
       </footer>
+      <DigitalTwinChat />
     </>
   );
 }

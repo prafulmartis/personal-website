@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.ModelAndView;
 
 @RestController
 public class ProfileController {
@@ -18,10 +19,11 @@ public class ProfileController {
     private URI frontendUrl;
 
     @GetMapping("/")
-    public ResponseEntity<Void> home() {
-        return ResponseEntity.status(HttpStatus.FOUND)
-                .location(frontendUrl)
-                .build();
+    public ModelAndView home() {
+        if (new ClassPathResource("static/index.html").exists()) {
+            return new ModelAndView("forward:/index.html");
+        }
+        return new ModelAndView("redirect:" + frontendUrl);
     }
 
     @GetMapping("/api/profile")

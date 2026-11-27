@@ -71,4 +71,5 @@ export const initialProfile: Profile = {
 export const links = {
   github: "https://github.com/prafulmartis",
   linkedin: "https://www.linkedin.com/in/praful-reuben-martis-8a49a523/",
+  email: "mailto:martis.praful@gmail.com",
 };

@@ -4,10 +4,12 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,10 +20,16 @@ class ProfileControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void redirectsRootToFrontend() throws Exception {
-        mockMvc.perform(get("/"))
-                .andExpect(status().isFound())
-                .andExpect(header().string("Location", "http://localhost:5173/"));
+    void servesBundledFrontendOrRedirectsToDevelopmentServer() throws Exception {
+        if (new ClassPathResource("static/index.html").exists()) {
+            mockMvc.perform(get("/"))
+                    .andExpect(status().isOk())
+                    .andExpect(forwardedUrl("/index.html"));
+        } else {
+            mockMvc.perform(get("/"))
+                    .andExpect(status().isFound())
+                    .andExpect(header().string("Location", "http://localhost:5173/"));
+        }
     }
 
     @Test
