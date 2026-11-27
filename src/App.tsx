@@ -5,17 +5,22 @@ import {
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
+  Coffee,
   Check,
   Code2,
   Github,
+  Laptop,
   Linkedin,
   Menu,
   MoveUpRight,
+  Smartphone,
   X,
 } from "lucide-react";
 import { initialProfile, links, type Profile } from "./data";
 
 type ApiState = "connecting" | "connected" | "preview";
+
+const portrait = new URL("../resources/My_Pic_476.jpg", import.meta.url).href;
 
 const projects = [
   {
@@ -26,15 +31,47 @@ const projects = [
     language: "AI · DIGITAL IDENTITY",
     href: "https://github.com/prafulmartis/avatar",
     className: "project-card--lime",
+    visual: "avatar",
   },
   {
     number: "02",
-    name: "Angular2 + Spring Boot",
+    name: "Personal Website",
     description:
-      "A practical full-stack example pairing an Angular interface with a Spring Boot backend.",
-    language: "TYPESCRIPT · JAVA",
-    href: "https://github.com/prafulmartis/Angular2-SpringBoot-Example",
+      "A personal portfolio built to bring together engineering leadership, selected work, and career highlights.",
+    language: "REACT · TYPESCRIPT · SPRING BOOT",
+    href: "https://github.com/prafulmartis/personal-website",
     className: "project-card--blue",
+    visual: "website",
+  },
+  {
+    number: "03",
+    name: "Modern Java",
+    description:
+      "Hands-on examples and tests exploring the language features introduced across Java 9 through 25.",
+    language: "JAVA · LANGUAGE FEATURES",
+    href: "https://github.com/prafulmartis/modern-java",
+    className: "project-card--lime",
+    visual: "modern-java",
+  },
+  {
+    number: "04",
+    name: "Holy Presence",
+    description:
+      "A mobile prayer app designed to make space for reflection and a more mindful daily practice.",
+    language: "MOBILE · PRAYER",
+    href: "https://github.com/prafulmartis/holy-presence",
+    className: "project-card--blue",
+    visual: "mobile",
+  },
+  {
+    number: "05",
+    name: "Java 8 Maven",
+    description:
+      "A focused set of examples for exploring Java 8 language features in a Maven project.",
+    language: "JAVA 8 · MAVEN",
+    href: "https://github.com/prafulmartis/java-8-maven",
+    className: "project-card--lime",
+    visual: "java-eight",
   },
 ];
 
@@ -69,7 +106,7 @@ function App() {
     <>
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Praful Martis home">
-          PM<span>.</span>
+          Praful Martis<span>.</span>
         </a>
         <button
           className="menu-toggle"
@@ -94,7 +131,7 @@ function App() {
       <main>
         <section className="hero page-wrap" id="home">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="status-dot" /> SOFTWARE ENGINEERING LEADER</div>
+            <div className="eyebrow"><span className="status-dot" /> SOFTWARE ENGINEERING LEAD</div>
             <h1>Building what’s<br />next<span className="accent">.</span></h1>
             <p className="hero-intro">{profile.intro}</p>
             <div className="hero-actions">
@@ -117,7 +154,7 @@ function App() {
             <div className="orbit orbit--two" />
             <div className="portrait-frame">
               <img
-                src="https://avatars.githubusercontent.com/u/11886667?v=4"
+                src={portrait}
                 alt="Praful Martis"
                 referrerPolicy="no-referrer"
               />
@@ -219,19 +256,33 @@ function App() {
               >
                 <div className="project-topline"><span>PROJECT / {project.number}</span><MoveUpRight size={17} /></div>
                 <div className="project-graphic" aria-hidden="true">
-                  {project.number === "01" ? (
+                  {project.visual === "avatar" ? (
                     <div className="avatar-graphic">
                       <span className="avatar-orbit avatar-orbit--a" />
                       <span className="avatar-orbit avatar-orbit--b" />
                       <span className="avatar-core">a<span>.</span></span>
                       <span className="graphic-caption">A MORE HUMAN INTERFACE</span>
                     </div>
+                  ) : project.visual === "website" ? (
+                    <div className="stack-graphic">
+                      <span className="project-icon project-icon--laptop"><Laptop size={39} strokeWidth={1.3} /></span>
+                      <span className="graphic-caption">A DIGITAL HOME FOR WHAT’S NEXT</span>
+                    </div>
+                  ) : project.visual === "modern-java" ? (
+                    <div className="stack-graphic">
+                      <span className="project-code-mark">J<span>.</span></span>
+                      <span className="graphic-caption">LANGUAGE FEATURES · 09 — 25</span>
+                    </div>
+                  ) : project.visual === "mobile" ? (
+                    <div className="stack-graphic">
+                      <span className="project-icon project-icon--mobile"><Smartphone size={40} strokeWidth={1.3} /></span>
+                      <span className="graphic-caption">A MOMENT OF DAILY REFLECTION</span>
+                    </div>
                   ) : (
                     <div className="stack-graphic">
-                      <span className="stack-chip stack-chip--ts">TS</span>
-                      <span className="stack-connector">+</span>
-                      <span className="stack-chip stack-chip--spring">SPRING<br />BOOT</span>
-                      <span className="graphic-caption">FULL-STACK, CONNECTED</span>
+                      <span className="project-icon project-icon--coffee"><Coffee size={40} strokeWidth={1.3} /></span>
+                      <span className="project-code-mark project-code-mark--small">8</span>
+                      <span className="graphic-caption">JAVA 8 · BUILT WITH MAVEN</span>
                     </div>
                   )}
                 </div>
@@ -266,7 +317,7 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <a className="wordmark" href="#home">PM<span>.</span></a>
+        <a className="wordmark" href="#home">Praful Martis<span>.</span></a>
         <span>© {new Date().getFullYear()} {profile.name}. Built with intent.</span>
         <span className={`api-status api-status--${apiState}`}>
           {apiState === "connected" ? <Check size={12} /> : <span className="api-status-dot" />}
