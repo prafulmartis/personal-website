@@ -4,3 +4,4 @@ backend/target/
 .idea/
 .DS_Store
 *.log
+.env

@@ -20,7 +20,7 @@ import { initialProfile, links, type Profile } from "./data";
 
 type ApiState = "connecting" | "connected" | "preview";
 
-const portrait = new URL("../resources/My_Pic_476.jpg", import.meta.url).href;
+const portrait = new URL("../resources/new_pic.jpg", import.meta.url).href;
 
 const projects = [
   {

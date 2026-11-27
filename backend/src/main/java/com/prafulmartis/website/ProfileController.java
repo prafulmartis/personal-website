@@ -28,7 +28,7 @@ public class ProfileController {
     public Profile profile() {
         return new Profile(
                 "Praful Martis",
-                "VP of Software Engineering",
+                "VP Software Engineering",
                 "For 20 years, I’ve led teams and built the data platforms behind global finance — from high-throughput payment rails to cloud modernization and production-grade AI.",
                 "Mumbai, India",
                 List.of(

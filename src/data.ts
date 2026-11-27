@@ -16,7 +16,7 @@ export type Profile = {
 
 export const initialProfile: Profile = {
   name: "Praful Martis",
-  title: "VP of Software Engineering",
+  title: "VP Software Engineering",
   intro:
     "For 20 years, I’ve led teams and built the data platforms behind global finance — from high-throughput payment rails to cloud modernization and production-grade AI.",
   location: "Mumbai, India",
